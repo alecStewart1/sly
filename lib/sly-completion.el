@@ -29,7 +29,7 @@
 (require 'subr-x)
 (require 'sly-messages "lib/sly-messages")
 
-
+
 ;;; Something to move to minibuffer.el, maybe
 
 ;;; Backend completion
@@ -57,7 +57,7 @@
              (cons probe (length probe))))
            (t (cons pat point)))))
 
-
+
 ;;; Forward declarations (later replace with a `sly-common' lib)
 ;;;
 (defvar sly-current-thread)
@@ -86,7 +86,7 @@
 
 (declare-function with-displayed-buffer-window "window")
 
-
+
 ;;; Backward compatibility shim for emacs < 25.
 ;;;
 (eval-when-compile
@@ -128,7 +128,7 @@ displays the buffer specified by BUFFER-OR-NAME before running BODY."
                    ,value)))))))))
 
 
-
+
 ;;; Customization
 ;;;
 (defcustom sly-complete-symbol-function 'sly-flex-completions
@@ -155,7 +155,6 @@ immediately."
            ,input-arrived-retval
          ,@body))))
 
-
 ;;; Completion calculation
 ;;;
 (defun sly--completion-request-completions (pattern slyfun)
@@ -172,18 +171,20 @@ SLYFUN takes two arguments, a pattern and a package."
   "Return (COMPLETIONS COMMON) where COMPLETIONS complete the PREFIX.
 COMPLETIONS is a list of propertized strings.
 COMMON a string, the common prefix."
-  (cl-loop with first-difference-pos = (length prefix)
-           with (completions common) =
-           (sly--completion-request-completions prefix 'slynk-completion:simple-completions)
-           for completion in completions
-           do (put-text-property first-difference-pos
-                                 (min (1+ first-difference-pos)
-                                      (1- (length completion)))
-                                 'face
-                                 'completions-first-difference
-                                 completion)
-           collect completion into formatted
-           finally return (list formatted common)))
+  (if (equal prefix "")
+    (list nil "")
+      (cl-loop with first-difference-pos = (length prefix)
+               with (completions common) =
+               (sly--completion-request-completions prefix 'slynk-completion:simple-completions)
+               for completion in completions
+               do (put-text-property first-difference-pos
+                                     (min (1+ first-difference-pos)
+                                          (1- (length completion)))
+                                     'face
+                                     'completions-first-difference
+                                     completion)
+               collect completion into formatted
+               finally return (list formatted common)))
 
 (defun sly-flex-completions (pattern)
   "Return (COMPLETIONS NIL) where COMPLETIONS flex-complete PATTERN.
@@ -354,7 +355,7 @@ Intended to go into `completion-at-point-functions'"
 (defun sly-complete-filename-maybe ()
   (when (nth 3 (syntax-ppss)) (comint-filename-completion)))
 
-
+
 ;;; Set `completion-at-point-functions' and a few other tricks
 ;;;
 (defun sly--setup-completion ()
@@ -371,7 +372,7 @@ Intended to go into `completion-at-point-functions'"
 
 (add-hook 'sly-mode-hook 'sly--setup-completion)
 
-
+
 ;;; TODO: Most of the stuff emulates `completion--in-region' and its
 ;;; callees in Emacs's minibuffer.el
 ;;;
@@ -692,7 +693,7 @@ Intended to go into `completion-at-point-functions'"
   (keyboard-quit))
 
 
-
+
 ;;;; Minibuffer reading
 
 (defvar sly-minibuffer-map
